@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conectando Formulários PHP ao Banco de Dados</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 1.5cm;
+        }
+        
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #2c3e50;
+            max-width: 21cm;
+            margin: 0 auto;
+            padding: 0;
+            background: white;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            margin: -20px -20px 30px -20px;
+            border-radius: 0 0 15px 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .header-icons {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .php-elephant {
+            width: 60px;
+            height: 60px;
+            background: #777bb4;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            position: relative;
+        }
+        
+        .php-elephant::before {
+            content: "🐘";
+            font-size: 35px;
+        }
+        
+        .database-icon {
+            width: 60px;
+            height: 60px;
+            background: #00758f;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .database-icon::before {
+            content: "🗄️";
+            font-size: 35px;
+        }
+        
+        .connection-arrow {
+            font-size: 30px;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 24pt;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header .subtitle {
+            font-size: 14pt;
+            margin-top: 8px;
+            opacity: 0.9;
+            font-style: italic;
+        }
+        
+        h2 {
+            color: #2c3e50;
+            font-size: 16pt;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 5px solid #3498db;
+            padding: 10px 0 10px 15px;
+            background: linear-gradient(90deg, #f8f9ff 0%, transparent 100%);
+            border-radius: 0 8px 8px 0;
+        }
+        
+        h3 {
+            color: #34495e;
+            font-size: 14pt;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            padding-bottom: 5px;
+            border-bottom: 2px dotted #bdc3c7;
+        }
+        
+        h4 {
+            color: #2980b9;
+            font-size: 12pt;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .code-container {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 10px;
+            padding: 2px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .code-block {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            border-radius: 8px;
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 10pt;
+            line-height: 1.6;
+            overflow-x: auto;
+            position: relative;
+        }
+        
+        .code-block::before {
+            content: "💻 Código PHP";
+            position: absolute;
+            top: -12px;
+            left: 15px;
+            background: #e74c3c;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 9pt;
+            font-weight: bold;
+        }
+        
+        .sql-code::before {
+            content: "🗄️ SQL";
+            background: #27ae60;
+        }
+        
+        .code-line {
+            display: block;
+            margin: 3px 0;
+            padding: 2px 0;
+        }
+        
+        .code-line:hover {
+            background-color: rgba(52, 73, 94, 0.3);
+            border-radius: 4px;
+            padding: 2px 5px;
+        }
+        
+        .php-tag { color: #e74c3c; font-weight: bold; }
+        .comment { color: #95a5a6; font-style: italic; }
+        .string { color: #2ecc71; }
+        .variable { color: #f39c12; }
+        .function { color: #9b59b6; }
+        .keyword { color: #3498db; font-weight: bold; }
+        .operator { color: #e67e22; }
+        
+        .highlight {
+            background: linear-gradient(120deg, #f1c40f 0%, #f39c12 100%);
+            color: #2c3e50;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .warning {
+            background: linear-gradient(135deg, #ff7675 0%, #fd79a8 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #d63031;
+            box-shadow: 0 4px 10px rgba(255, 118, 117, 0.3);
+        }
+        
+        .info {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #0056b3;
+            box-shadow: 0 4px 10px rgba(116, 185, 255, 0.3);
+        }
+        
+        .success {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #00695c;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+        }
+        
+        .problem-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px solid #28a745;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.15);
+            position: relative;
+        }
+        
+        .problem-box::before {
+            content: "📋";
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: #28a745;
+            color: white;
+            padding: 8px;
+            border-radius: 50%;
+            font-size: 16px;
+        }
+        
+        .problem-title {
+            font-weight: bold;
+            color: #155724;
+            font-size: 14pt;
+            margin: 5px 0 15px 0;
+            padding-left: 10px;
+        }
+        
+        .problem-context {
+            background: rgba(40, 167, 69, 0.1);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border-left: 3px solid #28a745;
+        }
+        
+        ol, ul {
+            margin: 15px 0;
+            padding-left: 30px;
+        }
+        
+        li {
+            margin: 8px 0;
+            line-height: 1.4;
+        }
+        
+        .page-break {
+            page-break-before: always;
+        }
+        
+        .blank-page {
+            height: 75vh;
+            border: 3px dashed #bdc3c7;
+            border-radius: 15px;
+            margin: 30px 0;
+            background: white;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: bold;
+            font-size: 11pt;
+        }
+        
+        td {
+            border: 1px solid #ecf0f1;
+            padding: 12px;
+            vertical-align: top;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        tr:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .checklist {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #28a745;
+        }
+        
+        .checklist ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 8px 0;
+            position: relative;
+            padding-left: 35px;
+        }
+        
+        .checklist li::before {
+            content: "✅";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            font-size: 16px;
+        }
+        
+        .step-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+        
+        .explanation-box {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border-left: 5px solid #ff9800;
+            border-radius: 0 8px 8px 0;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .code-annotation {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 8pt;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-icons">
+            <div class="php-elephant"></div>
+            <div class="connection-arrow">⟷</div>
+            <div class="database-icon"></div>
+        </div>
+        <h1>Conectando Formulários PHP ao Banco de Dados MySQL</h1>
+        <div class="subtitle">Guia Completo com Explicações Detalhadas</div>
+    </div>
+    
+    <h2>1. 📚 Introdução</h2>
+    <p>Este documento explica detalhadamente como conectar um formulário HTML com PHP ao banco de dados MySQL, permitindo o armazenamento seguro de dados enviados pelos usuários. A integração entre frontend (HTML), backend (PHP) e banco de dados (MySQL) é fundamental para o desenvolvimento de aplicações web dinâmicas e funcionais.</p>
+    
+    <h2>2. 🔍 Análise Detalhada do Código PHP</h2>
+    
+    <h3>2.1 Código Completo Original</h3>
+    <div class="code-container">
+        <div class="code-block">
+            <span class="code-line"><span class="php-tag">&lt;?php</span></span>
+            <span class="code-line">    <span class="comment">// Verifica se o formulário foi enviado usando o método POST</span></span>
+            <span class="code-line">    <span class="keyword">if</span> (<span class="variable">$_SERVER</span>[<span class="string">"REQUEST_METHOD"</span>] <span class="operator">==</span> <span class="string">"POST"</span>) {</span>
+            <span class="code-line"></span>
+            <span class="code-line">        <span class="comment">// 1. Configurações do banco de dados</span></span>
+            <span class="code-line">        <span class="variable">$servername</span> <span class="operator">=</span> <span class="string">"localhost"</span>;</span>
+            <span class="code-line">        <span class="variable">$username</span> <span class="operator">=</span> <span class="string">"root"</span>;</span>
+            <span class="code-line">        <span class="variable">$password</span> <span class="operator">=</span> <span class="string">""</span>;</span>
+            <span class="code-line">        <span class="variable">$dbname</span> <span class="operator">=</span> <span class="string">"cadastro_db"</span>;</span>
+            <span class="code-line"></span>
+            <span class="code-line">        <span class="comment">// 2. Conexão com o banco de dados usando mysqli</span></span>
+            <span class="code-line">        <span class="variable">$conn</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="function">mysqli</span>(<span class="variable">$servername</span>, <span class="variable">$username</span>, <span class="variable">$password</span>, <span class="variable">$dbname</span>);</span>
+            <span class="code-line"></span>
+            <span class="code-line">         <span class="comment">// 3. Recebe os dados do formulário</span></span>
+            <span class="code-line">        <span class="variable">$nome</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'nome'</span>];</span>
+            <span class="code-line">        <span class="variable">$sobrenome</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'sobrenome'</span>];</span>
+            <span class="code-line">        <span class="variable">$idade</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'idade'</span>];</span>
+            <span class="code-line"></span>
+            <span class="code-line">        <span class="comment">// 4. Prepara a query SQL com segurança</span></span>
+            <span class="code-line">        <span class="variable">$sql</span> <span class="operator">=</span> <span class="string">"INSERT INTO users VALUES (?, ?, ?)"</span>;</span>
+            <span class="code-line">        <span class="variable">$stmt</span> <span class="operator">=</span> <span class="variable">$conn</span><span class="operator">-></span><span class="function">prepare</span>(<span class="variable">$sql</span>);</span>
+            <span class="code-line"></span>
+            <span class="code-line">        <span class="comment">// 5. Vincula os parâmetros e executa a query</span></span>
+            <span class="code-line">        <span class="variable">$stmt</span><span class="operator">-></span><span class="function">bind_param</span>(<span class="string">"ssi"</span>, <span class="variable">$nome</span>, <span class="variable">$sobrenome</span>, <span class="variable">$idade</span>); <span class="comment">// 's' para string, 'i' para integer</span></span>
+            <span class="code-line">        <span class="variable">$stmt</span><span class="operator">-></span><span class="function">execute</span>();</span>
+            <span class="code-line">                     </span>
+            <span class="code-line">    }</span>
+            <span class="code-line"><span class="php-tag">?&gt;</span></span>
+        </div>
+    </div>
+    
+    <h3>2.2 Explicação Detalhada por Etapas</h3>
+    
+    <h4><span class="step-number">1</span>Verificação do Método HTTP</h4>
+    <div class="code-container">
+        <div class="code-block">
+            <span class="code-line"><span class="keyword">if</span> (<span class="variable">$_SERVER</span>[<span class="string">"REQUEST_METHOD"</span>] <span class="operator">==</span> <span class="string">"POST"</span>) {</span>
+        </div>
+    </div>
+    
+    <div class="explanation-box">
+        <p><strong>🎯 Explicação:</strong> Esta linha verifica se a página foi acessada através do método HTTP POST. A variável superglobal <span class="highlight">$_SERVER["REQUEST_METHOD"]</span> contém informações sobre como a requisição foi feita.</p>
+        <p><strong>Por que é importante:</strong> Garante que o código de processamento só execute quando o formulário for realmente enviado, evitando execução acidental.</p>
+    </div>
+    
+    <div class="info">
+        <strong>🔒 Segurança:</strong> O método POST é mais seguro que GET porque os dados não aparecem na URL, oferecendo maior privacidade e permitindo envio de mais dados.
+    </div>
+    
+    <h4><span class="step-number">2</span>Configurações do Banco de Dados</h4>
+    <div class="code-container">
+        <div class="code-block">
+            <span class="code-line"><span class="variable">$servername</span> <span class="operator">=</span> <span class="string">"localhost"</span>;     <span class="comment">// Endereço do servidor</span></span>
+            <span class="code-line"><span class="variable">$username</span> <span class="operator">=</span> <span class="string">"root"</span>;           <span class="comment">// Nome do usuário MySQL</span></span>
+            <span class="code-line"><span class="variable">$password</span> <span class="operator">=</span> <span class="string">""</span>;             <span class="comment">// Senha do usuário</span></span>
+            <span class="code-line"><span class="variable">$dbname</span> <span class="operator">=</span> <span class="string">"cadastro_db"</span>;   <span class="comment">// Nome do banco de dados</span></span>
+        </div>
+    </div>
+    
+    <div class="explanation-box">
+        <p><strong>📋 Detalhamento das variáveis:</strong></p>
+        <ul>
+            <li><strong>$servername:</strong> "localhost" indica que o MySQL está no mesmo servidor que o PHP</li>
+            <li><strong>$username:</strong> "root" é o usuário padrão do MySQL no XAMPP/WAMP</li>
+            <li><strong>$password:</strong> Vazio por padrão em ambientes de desenvolvimento local</li>
+            <li><strong>$dbname:</strong> Nome específico do banco que será usado para armazenar os dados</li>
+        </ul>
+    </div>
+    
+    <h4><span class="step-number">3</span>Estabelecendo a Conexão</h4>
+    <div class="code-container">
+        <div class="code-block">
+            <span class="code-line"><span class="variable">$conn</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="function">mysqli</span>(<span class="variable">$servername</span>, <span class="variable">$username</span>, <span class="variable">$password</span>, <span class="variable">$dbname</span>);</span>
+        </div>
+    </div>
+    
+    <div class="explanation-box">
+        <p><strong>🔌 Explicação:</strong> Esta linha cria um novo objeto de conexão MySQLi. O MySQLi (MySQL Improved) é uma extensão PHP moderna que oferece:</p>
+        <ul>
+            <li>Interface orientada a objetos</li>
+            <li>Prepared statements (consultas preparadas)</li>
+            <li>Melhor performance e segurança</li>
+            <li>Suporte a múltiplas consultas</li>
+        </ul>
+    </div>
+    
+    <h4><span class="step-number">4</span>Capturando Dados do Formulário</h4>
+    <div class="code-container">
+        <div class="code-block">
+            <span class="code-line"><span class="variable">$nome</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'nome'</span>];           <span class="comment">// Campo 'name="nome"' do formulário</span></span>
+            <span class="code-line"><span class="variable">$sobrenome</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'sobrenome'</span>];   <span class="comment">// Campo 'name="sobrenome"'</span></span>
+            <span class="code-line"><span class="variable">$idade</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'idade'</span>];         <span class="comment">// Campo 'name="idade"'</span></span>
+        </div>
+    </div>
+    
+    <div class="explanation-box">
+        <p><strong>📥 Como funciona:</strong> A superglobal <span class="highlight">$_POST</span> é um array associativo que contém todos os dados enviados via método POST. As chaves correspondem exatamente aos atributos "name" dos campos HTML.</p>
+        <p><strong>Exemplo:</strong> Se no HTML temos <code>&lt;input name="nome"&gt;</code>, acessamos com <code>$_POST['nome']</code></p>
+    </div>
+    
+    <h4><span class="step-number">5</span>Preparando a Query SQL Segura</h4>
+    <div class="code-container">
+        <div class="code-block">
+            <span class="code-line"><span class="variable">$sql</span> <span class="operator">=</span> <span class="string">"INSERT INTO users VALUES (?, ?, ?)"</span>;</span>
+            <span class="code-line"><span class="variable">$stmt</span> <span class="operator">=</span> <span class="variable">$conn</span><span class="operator">-></span><span class="function">prepare</span>(<span class="variable">$sql</span>);</span>
+        </div>
+    </div>
+    
+    <div class="explanation-box">
+        <p><strong>🛡️ Prepared Statements:</strong> Os pontos de interrogação (?) são placeholders (marcadores de posição) que serão substituídos pelos valores reais de forma segura.</p>
+        <p><strong>Vantagens:</strong></p>
+        <ul>
+            <li>Previne SQL Injection automaticamente</li>
+            <li>Melhora a performance para consultas repetidas</li>
+            <li>Separa a lógica SQL dos dados</li>
+            <li>Validação automática de tipos</li>
+        </ul>
+    </div>
+    
+    <h4><span class="step-number">6</span>Vinculação e Execução</h4>
+    <div class="code-container">
+        <div class="code-block">
+            <span class="code-line"><span class="variable">$stmt</span><span class="operator">-></span><span class="function">bind_param</span>(<span class="string">"ssi"</span>, <span class="variable">$nome</span>, <span class="variable">$sobrenome</span>, <span class="variable">$idade</span>);</span>
+            <span class="code-line"><span class="variable">$stmt</span><span class="operator">-></span><span class="function">execute</span>();</span>
+        </div>
+    </div>
+    
+    <div class="explanation-box">
+        <p><strong>🔗 bind_param() explicado:</strong></p>
+        <ul>
+            <li><strong>Primeiro parâmetro "ssi":</strong> Define os tipos de dados</li>
+            <li><strong>Demais parâmetros:</strong> Os valores na mesma ordem dos placeholders</li>
+        </ul>
+        
+        <p><strong>📊 Tipos de dados disponíveis:</strong></p>
+        <ul>
+            <li><strong>'s':</strong> string (texto) - nome, sobrenome</li>
+            <li><strong>'i':</strong> integer (número inteiro) - idade, ID</li>
+            <li><strong>'d':</strong> double (decimal) - preços, medidas</li>
+            <li><strong>'b':</strong> blob (dados binários) - imagens, arquivos</li>
+        </ul>
+    </div>
+    
+
+    
+    <div class="page-break"></div>
+    
+    <h2>3. 🗄️ Estrutura do Banco de Dados</h2>
+    <p>Para o código funcionar corretamente, precisamos criar o banco de dados e a tabela correspondente:</p>
+    
+    <div class="code-container">
+        <div class="code-block sql-code">
+            <span class="code-line"><span class="keyword">CREATE DATABASE</span> cadastro_db;</span>
+            <span class="code-line"><span class="keyword">USE</span> cadastro_db;</span>
+            <span class="code-line"></span>
+            <span class="code-line"><span class="keyword">CREATE TABLE</span> users (</span>
+            <span class="code-line">    id <span class="keyword">INT</span> <span class="keyword">AUTO_INCREMENT</span> <span class="keyword">PRIMARY KEY</span>,</span>
+            <span class="code-line">    nome <span class="keyword">VARCHAR</span>(50) <span class="keyword">NOT NULL</span>,</span>
+            <span class="code-line">    sobrenome <span class="keyword">VARCHAR</span>(50) <span class="keyword">NOT NULL</span>,</span>
+            <span class="code-line">    idade <span class="keyword">INT</span> <span class="keyword">NOT NULL</span></span>
+            <span class="code-line">);</span>
+        </div>
+    </div>
+    
+    <div class="success">
+        <strong>💡 Melhoria sugerida:</strong> Adicionei um campo ID como chave primária auto-incrementável para identificar unicamente cada registro.
+    </div>
+    
+    <h2>4. 📊 Tabela de Tipos de Dados MySQL vs PHP</h2>
+    
+    <table>
+        <tr>
+            <th>Tipo MySQL</th>
+            <th>Tipo PHP bind_param</th>
+            <th>Descrição</th>
+            <th>Exemplo de Uso</th>
+        </tr>
+        <tr>
+            <td><strong>VARCHAR</strong></td>
+            <td>s (string)</td>
+            <td>Texto de tamanho variável</td>
+            <td>Nome, email, endereço</td>
+        </tr>
+        <tr>
+            <td><strong>INT</strong></td>
+            <td>i (integer)</td>
+            <td>Número inteiro</td>
+            <td>Idade, quantidade, ID</td>
+        </tr>
+        <tr>
+            <td><strong>DECIMAL/FLOAT</strong></td>
+            <td>d (double)</td>
+            <td>Número decimal</td>
+            <td>Preço, salário, nota</td>
+        </tr>
+        <tr>
+            <td><strong>DATE</strong></td>
+            <td>s (string)</td>
+            <td>Data (YYYY-MM-DD)</td>
+            <td>Data de nascimento</td>
+        </tr>
+        <tr>
+            <td><strong>DATETIME</strong></td>
+            <td>s (string)</td>
+            <td>Data e hora completa</td>
+            <td>Timestamp de cadastro</td>
+        </tr>
+        <tr>
+            <td><strong>TEXT</strong></td>
+            <td>s (string)</td>
+            <td>Texto longo</td>
+            <td>Descrições, comentários</td>
+        </tr>
+        <tr>
+            <td><strong>BOOLEAN/TINYINT</strong></td>
+            <td>i (integer)</td>
+            <td>Verdadeiro/Falso (0/1)</td>
+            <td>Ativo/Inativo</td>
+        </tr>
+    </table>
+    
+    <h2>5. 📋 Situações-Problema para Desenvolvimento</h2>
+    <div class="info">
+        <strong>📝 Instruções:</strong> Escolha <strong>2 situações</strong> das 5 opções abaixo e desenvolva para cada uma:
+        <ol>
+            <li>Estrutura completa do banco de dados (CREATE TABLE)</li>
+            <li>Página HTML com formulário de cadastro estilizado</li>
+            <li>Código PHP para processar e armazenar os dados</li>
+        </ol>
+    </div>
+    
+    <div class="problem-box">
+        <div class="problem-title">Situação 1: Sistema de Biblioteca Escolar 📚</div>
+        <div class="problem-context">
+            <strong>🎯 Contexto:</strong> Uma escola precisa de um sistema digital para cadastrar novos alunos na biblioteca, substituindo o antigo sistema em papel.
+        </div>
+        <p><strong>📝 Dados necessários:</strong></p>
+        <ul>
+            <li>Nome completo do aluno</li>
+            <li>Número de matrícula (único)</li>
+            <li>Série/ano escolar (1º ao 9º ano, 1º ao 3º colegial)</li>
+            <li>Data de nascimento</li>
+            <li>Email dos responsáveis</li>
+            <li>Telefone de contato</li>
+            <li>Turma (A, B, C, D)</li>
+        </ul>
+    </div>
+    
+    <div class="problem-box">
+        <div class="problem-title">Situação 2: Cadastro de Funcionários - Empresa de Tecnologia 💼</div>
+        <div class="problem-context">
+            <strong>🎯 Contexto:</strong> Uma startup de tecnologia em crescimento precisa cadastrar novos funcionários no sistema de RH de forma automatizada.
+        </div>
+        <p><strong>📝 Dados necessários:</strong></p>
+        <ul>
+            <li>Nome completo</li>
+            <li>CPF (validação obrigatória)</li>
+            <li>Data de admissão</li>
+            <li>Cargo/função</li>
+            <li>Departamento (Desenvolvimento, Marketing, Vendas, Administrativo, Design)</li>
+            <li>Salário bruto</li>
+            <li>Email corporativo (@empresa.com)</li>
+            <li>Telefone pessoal</li>
+        </ul>
+    </div>
+    
+    <div class="problem-box">
+        <div class="problem-title">Situação 3: Cadastro de Pacientes - Clínica Médica 🏥</div>
+        <div class="problem-context">
+            <strong>🎯 Contexto:</strong> Uma clínica médica familiar precisa digitalizar o cadastro de pacientes para melhorar o atendimento e organização.
+        </div>
+        <p><strong>📝 Dados necessários:</strong></p>
+        <ul>
+            <li>Nome completo do paciente</li>
+            <li>Data de nascimento</li>
+            <li>Sexo (Masculino/Feminino/Outro/Prefiro não informar)</li>
+            <li>Número do Cartão SUS</li>
+            <li>RG e CPF</li>
+            <li>Telefone principal</li>
+            <li>Endereço completo (CEP, rua, número, bairro, cidade, UF)</li>
+            <li>Convênio médico (se houver)</li>
+            <li>Contato de emergência (nome e telefone)</li>
+        </ul>
+    </div>
+    
+    <div class="problem-box">
+        <div class="problem-title">Situação 4: Inscrição em Curso Online 🎓</div>
+        <div class="problem-context">
+            <strong>🎯 Contexto:</strong> Uma plataforma de ensino online precisa cadastrar estudantes interessados em diferentes cursos de programação e design.
+        </div>
+        <p><strong>📝 Dados necessários:</strong></p>
+        <ul>
+            <li>Nome completo</li>
+            <li>Email (login no sistema)</li>
+            <li>Telefone/WhatsApp</li>
+            <li>Data de nascimento</li>
+            <li>Nível de escolaridade (Fundamental, Médio, Superior, Pós-graduação)</li>
+            <li>Curso de interesse (Frontend, Backend, Mobile, Data Science, UX/UI)</li>
+            <li>Como conheceu a plataforma (Google, Facebook, Indicação, YouTube)</li>
+            <li>Experiência prévia na área (Sim/Não)</li>
+            <li>Observações adicionais</li>
+        </ul>
+    </div>
+    
+    <div class="problem-box">
+        <div class="problem-title">Situação 5: Cadastro de Produtos - E-commerce 🛒</div>
+        <div class="problem-context">
+            <strong>🎯 Contexto:</strong> Uma loja online multi-categoria precisa de sistema para vendedores cadastrarem produtos de forma padronizada.
+        </div>
+        <p><strong>📝 Dados necessários:</strong></p>
+        <ul>
+            <li>Nome do produto</li>
+            <li>Descrição detalhada</li>
+            <li>Categoria (Eletrônicos, Roupas, Casa e Jardim, Livros, Esportes, Beleza)</li>
+            <li>Subcategoria (específica da categoria escolhida)</li>
+            <li>Preço de venda</li>
+            <li>Preço promocional (opcional)</li>
+            <li>Quantidade em estoque</li>
+            <li>Marca/fabricante</li>
+            <li>Peso em gramas (para cálculo de frete)</li>
+            <li>Dimensões (largura × altura × profundidade em cm)</li>
+        </ul>
+    </div>
+    
+    <div class="info">
+        <strong>💡 Dica importante:</strong> Teste sempre seu código em ambiente local (XAMPP/WAMP/LAMP) antes de publicar. Mantenha backups regulares do banco de dados e documente seu código para facilitar manutenções futuras.
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <h2>📝 Espaço para Desenvolvimento da Situação Escolhida #1</h2>
+    <div class="blank-page">
+        
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <h2>📝 Espaço para Desenvolvimento da Situação Escolhida #2</h2>
+    <div class="blank-page">
+        
+    </div>
+    
+</body>
+</html>
