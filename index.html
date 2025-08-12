@@ -391,36 +391,35 @@
     
     <h3>2.1 Código Completo Original</h3>
     <div class="code-container">
-        <div class="code-block">
-            <span class="code-line"><span class="php-tag">&lt;?php</span></span>
-            <span class="code-line">    <span class="comment">// Verifica se o formulário foi enviado usando o método POST</span></span>
-            <span class="code-line">    <span class="keyword">if</span> (<span class="variable">$_SERVER</span>[<span class="string">"REQUEST_METHOD"</span>] <span class="operator">==</span> <span class="string">"POST"</span>) {</span>
-            <span class="code-line"></span>
-            <span class="code-line">        <span class="comment">// 1. Configurações do banco de dados</span></span>
-            <span class="code-line">        <span class="variable">$servername</span> <span class="operator">=</span> <span class="string">"localhost"</span>;</span>
-            <span class="code-line">        <span class="variable">$username</span> <span class="operator">=</span> <span class="string">"root"</span>;</span>
-            <span class="code-line">        <span class="variable">$password</span> <span class="operator">=</span> <span class="string">""</span>;</span>
-            <span class="code-line">        <span class="variable">$dbname</span> <span class="operator">=</span> <span class="string">"cadastro_db"</span>;</span>
-            <span class="code-line"></span>
-            <span class="code-line">        <span class="comment">// 2. Conexão com o banco de dados usando mysqli</span></span>
-            <span class="code-line">        <span class="variable">$conn</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="function">mysqli</span>(<span class="variable">$servername</span>, <span class="variable">$username</span>, <span class="variable">$password</span>, <span class="variable">$dbname</span>);</span>
-            <span class="code-line"></span>
-            <span class="code-line">         <span class="comment">// 3. Recebe os dados do formulário</span></span>
-            <span class="code-line">        <span class="variable">$nome</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'nome'</span>];</span>
-            <span class="code-line">        <span class="variable">$sobrenome</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'sobrenome'</span>];</span>
-            <span class="code-line">        <span class="variable">$idade</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'idade'</span>];</span>
-            <span class="code-line"></span>
-            <span class="code-line">        <span class="comment">// 4. Prepara a query SQL com segurança</span></span>
-            <span class="code-line">        <span class="variable">$sql</span> <span class="operator">=</span> <span class="string">"INSERT INTO users VALUES (?, ?, ?)"</span>;</span>
-            <span class="code-line">        <span class="variable">$stmt</span> <span class="operator">=</span> <span class="variable">$conn</span><span class="operator">-></span><span class="function">prepare</span>(<span class="variable">$sql</span>);</span>
-            <span class="code-line"></span>
-            <span class="code-line">        <span class="comment">// 5. Vincula os parâmetros e executa a query</span></span>
-            <span class="code-line">        <span class="variable">$stmt</span><span class="operator">-></span><span class="function">bind_param</span>(<span class="string">"ssi"</span>, <span class="variable">$nome</span>, <span class="variable">$sobrenome</span>, <span class="variable">$idade</span>); <span class="comment">// 's' para string, 'i' para integer</span></span>
-            <span class="code-line">        <span class="variable">$stmt</span><span class="operator">-></span><span class="function">execute</span>();</span>
-            <span class="code-line">                     </span>
-            <span class="code-line">    }</span>
-            <span class="code-line"><span class="php-tag">?&gt;</span></span>
-        </div>
+       <div class="code-block">
+    <span class="code-line"><span class="php-tag">&lt;?php</span></span>
+    <span class="code-line">    <span class="comment">// Verifica se o formulário foi enviado usando o método POST</span></span>
+    <span class="code-line">    <span class="keyword">if</span> (<span class="variable">$_SERVER</span>[<span class="string">"REQUEST_METHOD"</span>] <span class="operator">==</span> <span class="string">"POST"</span>) {</span>
+    <span class="code-line"></span>
+    <span class="code-line">        <span class="comment">// 1. Configurações do banco de dados</span></span>
+    <span class="code-line">        <span class="variable">$servername</span> <span class="operator">=</span> <span class="string">"localhost"</span>;</span>
+    <span class="code-line">        <span class="variable">$username</span> <span class="operator">=</span> <span class="string">"root"</span>;</span>
+    <span class="code-line">        <span class="variable">$password</span> <span class="operator">=</span> <span class="string">""</span>;</span>
+    <span class="code-line">        <span class="variable">$dbname</span> <span class="operator">=</span> <span class="string">"cadastro_db"</span>;</span>
+    <span class="code-line"></span>
+    <span class="code-line">        <span class="comment">// 2. Conexão com o banco de dados usando mysqli</span></span>
+    <span class="code-line">        <span class="variable">$conn</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="function">mysqli</span>(<span class="variable">$servername</span>, <span class="variable">$username</span>, <span class="variable">$password</span>, <span class="variable">$dbname</span>);</span>
+    <span class="code-line"></span>
+    <span class="code-line">        <span class="comment">// 3. Recebe os dados do formulário</span></span>
+    <span class="code-line">        <span class="variable">$nome</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'nome'</span>];</span>
+    <span class="code-line">        <span class="variable">$sobrenome</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'sobrenome'</span>];</span>
+    <span class="code-line">        <span class="variable">$idade</span> <span class="operator">=</span> <span class="variable">$_POST</span>[<span class="string">'idade'</span>];</span>
+    <span class="code-line"></span>
+    <span class="code-line">        <span class="comment">// 4. Prepara a query SQL com segurança</span></span>
+    <span class="code-line">        <span class="variable">$sql</span> <span class="operator">=</span> <span class="string">"INSERT INTO aluno (Nome, Sobrenome, Idade ) VALUES (?, ?, ?)"</span>;</span>
+    <span class="code-line">        <span class="variable">$stmt</span> <span class="operator">=</span> <span class="variable">$conn</span><span class="operator">-></span><span class="function">prepare</span>(<span class="variable">$sql</span>);</span>
+    <span class="code-line"></span>
+    <span class="code-line">        <span class="comment">// 5. Vincula os parâmetros e executa a query</span></span>
+    <span class="code-line">        <span class="variable">$stmt</span><span class="operator">-></span><span class="function">bind_param</span>(<span class="string">"ssi"</span>, <span class="variable">$nome</span>, <span class="variable">$sobrenome</span>, <span class="variable">$idade</span>); <span class="comment">// 's' para string, 'i' para integer</span></span>
+    <span class="code-line">        <span class="variable">$stmt</span><span class="operator">-></span><span class="function">execute</span>();</span>
+    <span class="code-line">    }</span>
+    <span class="code-line"><span class="php-tag">?&gt;</span></span>
+</div>
     </div>
     
     <h3>2.2 Explicação Detalhada por Etapas</h3>
